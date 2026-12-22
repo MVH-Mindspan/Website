@@ -169,7 +169,7 @@ export const bookingPage = {
       phone: "(555) 123-4567",
       relationship: "Select a relationship",
       heardAbout: "Select an option",
-      primaryCareDoctor: "Dr. Kim Kirstin, Beverly, MA",
+      primaryCareDoctor: "Dr. Jane Appleseed, Beverly, MA",
     },
     relationshipOptions: [
       { label: "Spouse or partner", value: "spouse-partner" },
