@@ -15,6 +15,16 @@ export type CareOption = {
   address?: string;
 };
 
+export const HEARD_ABOUT_OTHER = "Other";
+
+/** The answer as the visitor confirms it and as the team sees it in the sheet. */
+export function formatHeardAbout(choice: string, other: string): string {
+  const detail = other.trim();
+  return choice === HEARD_ABOUT_OTHER && detail
+    ? `${HEARD_ABOUT_OTHER}: ${detail}`
+    : choice;
+}
+
 export const bookingPage = {
   metadata: buildMetadata({
     title: "Book a Visit | Mindspan",
@@ -131,6 +141,10 @@ export const bookingPage = {
       title: "About you",
       subtitle: "So our team knows how to reach you.",
     },
+    extrasGroup: {
+      title: "Two last questions",
+      subtitle: "Skip either one if you're not sure.",
+    },
     fieldLabels: {
       bookingFor: "Who is this visit for",
       patientFirstName: "Patient's first name",
@@ -140,6 +154,11 @@ export const bookingPage = {
       lastName: "Last name",
       email: "Email",
       phone: "Phone number",
+      heardAbout: "How did you hear about Mindspan?",
+      heardAboutOther: "Please tell us how you heard about us",
+      primaryCareDoctor: "Who is your primary care doctor, and in what town?",
+      primaryCareDoctorCaregiver:
+        "Who is the patient's primary care doctor, and in what town?",
     } as Record<string, string>,
     placeholders: {
       firstName: "Jane",
@@ -149,6 +168,8 @@ export const bookingPage = {
       email: "jane@example.com",
       phone: "(555) 123-4567",
       relationship: "Select a relationship",
+      heardAbout: "Select an option",
+      primaryCareDoctor: "Dr. Kim Kirstin, Beverly, MA",
     },
     relationshipOptions: [
       { label: "Spouse or partner", value: "spouse-partner" },
@@ -160,8 +181,21 @@ export const bookingPage = {
       { label: "Professional caregiver", value: "professional-caregiver" },
       { label: "Other", value: "other" },
     ] as { label: string; value: string }[],
+    // Values are written to the sheet as they are, so keep them readable.
+    heardAboutOptions: [
+      "Primary care or family doctor",
+      "Visiting nurse, home care or senior living",
+      "Family or friend",
+      "Alzheimer's Association",
+      "Community support group",
+      "Council on Aging or senior center",
+      "Online search or social media",
+    ]
+      .map((label) => ({ label, value: label }))
+      .concat({ label: "Other (please tell us)", value: HEARD_ABOUT_OTHER }),
     phoneHint: "US numbers only. We use this for scheduling reminders.",
     emailHint: "Optional",
+    extrasHint: "Optional",
     errors: {
       bookingForRequired: "Please select who this visit is for",
       firstNameRequired: "Please enter your first name",
@@ -192,12 +226,15 @@ export const bookingPage = {
       patient: "Patient",
       yourContactCaregiver: "Your contact info",
       yourDetails: "Your details",
+      extras: "Other details",
     },
     rowLabels: {
       name: "Name",
       relationship: "Relationship",
       email: "Email",
       phone: "Phone",
+      heardAbout: "Heard about us",
+      primaryCareDoctor: "Primary care",
     },
     relationshipLabels: {
       "spouse-partner": "Spouse or partner",

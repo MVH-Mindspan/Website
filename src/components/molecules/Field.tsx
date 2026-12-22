@@ -163,7 +163,7 @@ export function Field({
             }}
           >
             {placeholder && (
-              <option value="" disabled>
+              <option value="" disabled={required}>
                 {placeholder}
               </option>
             )}
