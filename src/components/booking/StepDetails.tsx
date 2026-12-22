@@ -9,7 +9,7 @@ import { Eyebrow } from "@/components/atoms/Eyebrow";
 import { Heading } from "@/components/atoms/Heading";
 import { Lead } from "@/components/atoms/Lead";
 import { FormErrorSummary } from "@/components/molecules/FormErrorSummary";
-import { bookingPage } from "@/content/pages/booking";
+import { bookingPage, HEARD_ABOUT_OTHER } from "@/content/pages/booking";
 import { formatPhone, normalizePhone } from "@/lib/forms";
 import FormField from "./FormField";
 
@@ -38,6 +38,9 @@ type StepDetailsProps = {
     patientFirstName: string;
     patientLastName: string;
     relationship: string;
+    heardAbout: string;
+    heardAboutOther: string;
+    primaryCareDoctor: string;
   };
   onChange: (field: string, value: string) => void;
   errors: Record<string, string>;
@@ -340,6 +343,68 @@ export default function StepDetails({ data, onChange, errors }: StepDetailsProps
             autoComplete="email"
             inputMode="email"
             hint={detailsCopy.emailHint}
+          />
+        </motion.div>
+
+        {/* ph-no-capture: Firefox clicks the <option>, which PostHog would record. */}
+        <motion.div className="ph-no-capture space-y-5 max-w-lg" variants={fadeUp}>
+          <div>
+            <h3
+              className="text-base font-semibold"
+              style={{ color: c.brandGreen }}
+            >
+              {detailsCopy.extrasGroup.title}
+            </h3>
+            <p
+              className="text-sm mt-1"
+              style={{ color: alpha(c.brandGreen, 0.6) }}
+            >
+              {detailsCopy.extrasGroup.subtitle}
+            </p>
+          </div>
+
+          <FormField
+            label={FIELD_LABELS.heardAbout}
+            name="heardAbout"
+            type="select"
+            placeholder={detailsCopy.placeholders.heardAbout}
+            value={data.heardAbout}
+            onChange={(v) => onChange("heardAbout", v)}
+            options={detailsCopy.heardAboutOptions}
+            hint={detailsCopy.extrasHint}
+          />
+
+          {data.heardAbout === HEARD_ABOUT_OTHER && (
+            <motion.div
+              initial={reducedMotion ? false : "hidden"}
+              animate="show"
+              variants={fadeUp}
+            >
+              <FormField
+                label={FIELD_LABELS.heardAboutOther}
+                name="heardAboutOther"
+                value={data.heardAboutOther}
+                onChange={(v) => onChange("heardAboutOther", v)}
+                maxLength={200}
+                autoComplete="off"
+                hint={detailsCopy.extrasHint}
+              />
+            </motion.div>
+          )}
+
+          <FormField
+            label={
+              isCaregiver
+                ? FIELD_LABELS.primaryCareDoctorCaregiver
+                : FIELD_LABELS.primaryCareDoctor
+            }
+            name="primaryCareDoctor"
+            placeholder={detailsCopy.placeholders.primaryCareDoctor}
+            value={data.primaryCareDoctor}
+            onChange={(v) => onChange("primaryCareDoctor", v)}
+            maxLength={200}
+            autoComplete="off"
+            hint={detailsCopy.extrasHint}
           />
         </motion.div>
       </motion.div>

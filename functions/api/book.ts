@@ -13,6 +13,8 @@ type Payload = {
   patientFirstName?: unknown;
   patientLastName?: unknown;
   relationship?: unknown;
+  heardAbout?: unknown;
+  primaryCareDoctor?: unknown;
 };
 
 function str(v: unknown): string {
@@ -54,6 +56,9 @@ export async function onRequestPost(context: {
   const patientFirstName = str(body.patientFirstName);
   const patientLastName = str(body.patientLastName);
   const relationship = str(body.relationship);
+  // Optional on the form, so blank is fine and never blocks a booking.
+  const heardAbout = str(body.heardAbout);
+  const primaryCareDoctor = str(body.primaryCareDoctor);
 
   if (!state || !careOption || !bookingFor || !firstName || !lastName) {
     return json(400, { error: "missing_required_fields" });
@@ -72,6 +77,8 @@ export async function onRequestPost(context: {
   const resolvedPatientLast = bookingFor === "self" ? lastName : patientLastName;
   const resolvedRelationship = bookingFor === "self" ? "" : relationship;
 
+  // Values are written by position (A, B, C...). The team edits L and M by
+  // hand, so those are null, which the Sheets API skips.
   try {
     await appendRow(env, TAB, [
       new Date().toISOString(),
@@ -85,6 +92,10 @@ export async function onRequestPost(context: {
       resolvedPatientFirst,
       resolvedPatientLast,
       resolvedRelationship,
+      null, // L, kept by the team
+      null, // M, kept by the team
+      heardAbout, // N
+      primaryCareDoctor, // O
     ]);
   } catch (err) {
     console.error("book.append_failed", (err as Error).message);

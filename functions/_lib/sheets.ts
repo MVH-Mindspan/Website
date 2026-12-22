@@ -92,7 +92,7 @@ async function mintAccessToken(env: SheetsEnv): Promise<string> {
 export async function appendRow(
   env: SheetsEnv,
   tab: string,
-  row: (string | number)[]
+  row: (string | number | null)[]
 ): Promise<void> {
   const token = await mintAccessToken(env);
   const range = encodeURIComponent(`${tab}!A:Z`);

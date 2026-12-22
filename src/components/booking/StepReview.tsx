@@ -10,7 +10,7 @@ import { Eyebrow } from "@/components/atoms/Eyebrow";
 import { Heading } from "@/components/atoms/Heading";
 import { Lead } from "@/components/atoms/Lead";
 import { SuccessExhale } from "@/components/molecules/SuccessExhale";
-import { bookingPage } from "@/content/pages/booking";
+import { bookingPage, formatHeardAbout } from "@/content/pages/booking";
 import { formatPhone } from "@/lib/forms";
 import { getCareOption } from "./StepCareOption";
 import SubmitErrorBlock from "./SubmitErrorBlock";
@@ -39,6 +39,9 @@ type FormData = {
   patientFirstName: string;
   patientLastName: string;
   relationship: string;
+  heardAbout: string;
+  heardAboutOther: string;
+  primaryCareDoctor: string;
 };
 
 function careOptionLabel(id: string): string {
@@ -137,6 +140,8 @@ export default function StepReview({
   const reducedMotion = useReducedMotion();
   const { theme } = useTheme();
   const c = theme.colors;
+  const heardAbout = formatHeardAbout(data.heardAbout, data.heardAboutOther);
+  const primaryCareDoctor = data.primaryCareDoctor.trim();
 
   if (submitted) {
     return (
@@ -221,6 +226,20 @@ export default function StepReview({
             </dl>
           </ReviewSection>
         </motion.div>
+
+        {(heardAbout || primaryCareDoctor) && (
+          <motion.div variants={fadeUp}>
+            <ReviewSection title={reviewCopy.sectionLabels.extras} onEdit={onEditDetails}>
+              <dl className="space-y-0.5">
+                <ReviewRow label={reviewCopy.rowLabels.heardAbout} value={heardAbout} />
+                <ReviewRow
+                  label={reviewCopy.rowLabels.primaryCareDoctor}
+                  value={primaryCareDoctor}
+                />
+              </dl>
+            </ReviewSection>
+          </motion.div>
+        )}
 
         {submitError && (
           <motion.div variants={fadeUp}>

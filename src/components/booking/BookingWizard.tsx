@@ -8,7 +8,7 @@ import { alpha } from "@/lib/themes";
 import { ArrowIcon } from "@/components/atoms/ArrowIcon";
 import { Button } from "@/components/atoms/Button";
 import { Container } from "@/components/atoms/Container";
-import { bookingPage } from "@/content/pages/booking";
+import { bookingPage, formatHeardAbout } from "@/content/pages/booking";
 import { isEmail } from "@/lib/forms";
 import ProgressBar from "./ProgressBar";
 import StepState, { type StateChoice } from "./StepState";
@@ -82,6 +82,9 @@ type FormData = {
   patientFirstName: string;
   patientLastName: string;
   relationship: string;
+  heardAbout: string;
+  heardAboutOther: string;
+  primaryCareDoctor: string;
 };
 
 const initialFormData: FormData = {
@@ -96,6 +99,9 @@ const initialFormData: FormData = {
   patientFirstName: "",
   patientLastName: "",
   relationship: "",
+  heardAbout: "",
+  heardAboutOther: "",
+  primaryCareDoctor: "",
 };
 
 type StepId = "state" | "waitlist" | "care" | "details" | "review";
@@ -168,7 +174,10 @@ function hasFormProgress(data: FormData): boolean {
       data.phone.trim() ||
       data.patientFirstName.trim() ||
       data.patientLastName.trim() ||
-      data.relationship.trim()
+      data.relationship.trim() ||
+      data.heardAbout ||
+      data.heardAboutOther.trim() ||
+      data.primaryCareDoctor.trim()
   );
 }
 
@@ -480,6 +489,8 @@ export default function BookingWizard() {
           patientLastName: formData.patientLastName.trim(),
           relationship: formData.relationship,
         }),
+        heardAbout: formatHeardAbout(formData.heardAbout, formData.heardAboutOther),
+        primaryCareDoctor: formData.primaryCareDoctor.trim(),
       },
       controller.signal
     );
